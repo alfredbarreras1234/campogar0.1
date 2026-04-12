@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Pedidos - CAMPOGAR</title>
+    <style>
+        :root {
+            --naranja: #f39200;
+            --oscuro: #0a0a0a;
+            --tarjeta: #1a1a1a;
+            --texto: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--oscuro);
+            color: var(--texto);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #151515;
+            padding: 20px;
+            border-bottom: 3px solid var(--naranja);
+            margin: -20px -20px 30px -20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--naranja);
+        }
+
+        .back-btn {
+            background: var(--naranja);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #d68100;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--naranja);
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            background: var(--tarjeta);
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: var(--texto);
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .btn-clear {
+            background: #ff4444;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-clear:hover {
+            background: #cc0000;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--tarjeta);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--naranja);
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: var(--naranja);
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .pedidos-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .pedido-card {
+            background: var(--tarjeta);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--naranja);
+            transition: 0.3s;
+        }
+
+        .pedido-card:hover {
+            box-shadow: 0 10px 20px rgba(243, 146, 0, 0.2);
+        }
+
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pedido-numero {
+            background: var(--naranja);
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .pedido-fecha {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .pedido-total {
+            color: var(--naranja);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .pedido-datos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px 0;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+
+        .dato-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dato-label {
+            color: var(--naranja);
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .dato-valor {
+            color: #ccc;
+            word-break: break-word;
+        }
+
+        .pedido-items {
+            background: #0f0f0f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .items-title {
+            color: var(--naranja);
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .item-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+            color: #ccc;
+        }
+
+        .item-line:last-child {
+            border-bottom: none;
+        }
+
+        .item-nombre {
+            flex: 1;
+        }
+
+        .item-cantidad {
+            color: var(--naranja);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .item-precio {
+            color: var(--naranja);
+            min-width: 80px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .comentarios-box {
+            background: #0f0f0f;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--naranja);
+            margin-top: 10px;
+        }
+
+        .comentarios-label {
+            color: var(--naranja);
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .comentarios-texto {
+            color: #ccc;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .sin-pedidos {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .sin-pedidos-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .pedido-datos {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🏪 CAMPOGAR - Panel de Pedidos</div>
+        <a href="../index.html" class="back-btn">← Volver al Inicio</a>
+    </header>
+
+    <div class="container">
+        <h1>📦 Pedidos Registrados</h1>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="Buscar por nombre o teléfono...">
+            <button class="btn-clear" onclick="limpiarPedidos()">🗑️ Limpiar Todo</button>
+        </div>
+
+        <div class="estadisticas">
+            <div class="stat-card">
+                <div class="stat-label">Total de Pedidos</div>
+                <div class="stat-value" id="totalPedidos">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Vendido</div>
+                <div class="stat-value" id="totalVendido">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Artículos Vendidos</div>
+                <div class="stat-value" id="totalArticulos">0</div>
+            </div>
+        </div>
+
+        <div class="pedidos-container" id="pedidosContainer"></div>
+    </div>
+
+    <script>
+        function cargarPedidos() {
+            const pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+            const container = document.getElementById('pedidosContainer');
+            const searchTerm = document.getElementById('searchBox')?.value.toLowerCase() || '';
+
+            let pedidosFiltrados = pedidos;
+            if (searchTerm) {
+                pedidosFiltrados = pedidos.filter(p =>
+                    p.nombre.toLowerCase().includes(searchTerm) ||
+                    p.telefono.includes(searchTerm)
+                );
+            }
+
+            if (pedidosFiltrados.length === 0) {
+                container.innerHTML = `
+                    <div class="sin-pedidos">
+                        <div class="sin-pedidos-icon">📭</div>
+                        <h3>No hay pedidos registrados</h3>
+                        <p>Los pedidos aparecerán aquí cuando se realicen compras</p>
+                    </div>
+                `;
+                actualizarEstadisticas([]);
+                return;
+            }
+
+            // Invertir para mostrar más recientes primero
+            pedidosFiltrados = pedidosFiltrados.reverse();
+
+            let html = '';
+            pedidosFiltrados.forEach((pedido, index) => {
+                const itemsHTML = pedido.items.map(item => `
+                    <div class="item-line">
+                        <span class="item-nombre">${item.nombre}</span>
+                        <span class="item-cantidad">x${item.cantidad}</span>
+                        <span class="item-precio">$${(item.precio * item.cantidad).toFixed(2)}</span>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="pedido-card">
+                        <div class="pedido-header">
+                            <span class="pedido-numero">#${pedido.id}</span>
+                            <span class="pedido-fecha">📅 ${pedido.fecha}</span>
+                            <span class="pedido-total">Total: $${pedido.total.toFixed(2)}</span>
+                        </div>
+
+                        <div class="pedido-datos">
+                            <div class="dato-item">
+                                <span class="dato-label">👤 Nombre</span>
+                                <span class="dato-valor">${pedido.nombre}</span>
+                            </div>
+                            <div class="dato-item">
+                                <span class="dato-label">📱 Teléfono</span>
+                                <span class="dato-valor">${pedido.telefono}</span>
+                            </div>
+                            <div class="dato-item">
+                                <span class="dato-label">📍 Dirección</span>
+                                <span class="dato-valor">${pedido.direccion}</span>
+                            </div>
+                            <div class="dato-item">
+                                <span class="dato-label">📦 Artículos</span>
+                                <span class="dato-valor">${pedido.items.length} producto(s)</span>
+                            </div>
+                        </div>
+
+                        <div class="pedido-items">
+                            <div class="items-title">📋 Artículos del Pedido:</div>
+                            ${itemsHTML}
+                            <div class="item-line" style="border-top: 2px solid var(--naranja); margin-top: 10px; padding-top: 10px;">
+                                <span class="item-nombre" style="font-weight: bold;">TOTAL</span>
+                                <span style="color: var(--naranja); font-weight: bold;">$${pedido.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+
+                        ${pedido.comentarios ? `
+                            <div class="comentarios-box">
+                                <div class="comentarios-label">💬 Comentarios</div>
+                                <div class="comentarios-texto">${pedido.comentarios}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            actualizarEstadisticas(pedidosFiltrados);
+        }
+
+        function actualizarEstadisticas(pedidos) {
+            const totalPedidos = pedidos.length;
+            const totalVendido = pedidos.reduce((sum, p) => sum + p.total, 0);
+            const totalArticulos = pedidos.reduce((sum, p) => sum + p.items.reduce((s, i) => s + i.cantidad, 0), 0);
+
+            document.getElementById('totalPedidos').textContent = totalPedidos;
+            document.getElementById('totalVendido').textContent = '$' + totalVendido.toFixed(2);
+            document.getElementById('totalArticulos').textContent = totalArticulos;
+        }
+
+        function limpiarPedidos() {
+            if (confirm('⚠️ ¿Estás seguro? Esto eliminará TODOS los pedidos.')) {
+                localStorage.setItem('pedidos', JSON.stringify([]));
+                cargarPedidos();
+                alert('✅ Todos los pedidos han sido eliminados');
+            }
+        }
+
+        // Búsqueda en tiempo real
+        document.getElementById('searchBox')?.addEventListener('input', cargarPedidos);
+
+        // Cargar pedidos al abrir la página
+        cargarPedidos();
+
+        // Actualizar cada 2 segundos
+        setInterval(cargarPedidos, 2000);
+    </script>
+</body>
+</html>
