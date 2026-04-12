@@ -727,46 +727,55 @@
         </div>
     </div>
 
-   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+<script>
+    // Escuchamos el clic en el botón de "Enviar Pedido" que ya tienes
+    document.addEventListener('click', function(e) {
+        if(e.target && e.target.classList.contains('submit-pedido-btn')) {
+            
+            // 1. Capturamos los datos de tu formulario
+            const nombre = document.getElementById('nombre-pedido').value;
+            const telefono = document.getElementById('telefono-pedido').value;
+            const direccion = document.getElementById('direccion-pedido').value;
+            const comentarios = document.getElementById('comentarios-pedido').value;
+            
+            // 2. Obtenemos los productos del carrito (localStorage)
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyCDwS7tguetn69VPeUt48uHcjU30zSnIuc",
-            authDomain: "pedidos-campogar.firebaseapp.com",
-            projectId: "pedidos-campogar",
-            storageBucket: "pedidos-campogar.firebasestorage.app",
-            messagingSenderId: "530146286343",
-            appId: "1:530146286343:web:841cec77118828506c83a2"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
+            if (nombre && telefono && direccion) {
+                // 3. Creamos el mensaje para tu WhatsApp
+                let mensaje = `*NUEVO PEDIDO - CAMPOGAR*%0A%0A`;
+                mensaje += `*Cliente:* ${nombre}%0A`;
+                mensaje += `*WhatsApp:* ${telefono}%0A`;
+                mensaje += `*Dirección:* ${direccion}%0A`;
+                if(comentarios) mensaje += `*Notas:* ${comentarios}%0A`;
+                
+                mensaje += `%0A*DETALLE DEL PEDIDO:*%0A`;
 
-        // Esta función hace que el botón mande los datos a Firebase
-        document.addEventListener('click', function(e) {
-            if(e.target && e.target.classList.contains('submit-pedido-btn')) {
-                const nombre = document.getElementById('nombre-pedido').value;
-                const tel = document.getElementById('telefono-pedido').value;
-                const dir = document.getElementById('direccion-pedido').value;
-                const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+                let total = 0;
+                carrito.forEach(item => {
+                    const subtotal = item.precio * item.cantidad;
+                    mensaje += `- ${item.cantidad}x ${item.nombre} ($${subtotal.toFixed(2)})%0A`;
+                    total += subtotal;
+                });
 
-                if (nombre && tel && dir) {
-                    database.ref('pedidos').push({
-                        cliente: nombre,
-                        telefono: tel,
-                        direccion: dir,
-                        productos: carrito,
-                        fecha: new Date().toLocaleString()
-                    }).then(() => {
-                        alert("Pedido enviado con éxito.");
-                        localStorage.removeItem('carrito');
-                        location.reload();
-                    });
-                }
+                mensaje += `%0A*TOTAL ESTIMADO: $${total.toFixed(2)}*`;
+
+                // 4. TU NÚMERO YA CONFIGURADO
+                const miNumero = "50375718810"; 
+                
+                // 5. Abrir WhatsApp en una pestaña nueva
+                const url = `https://wa.me/${miNumero}?text=${mensaje}`;
+                window.open(url, '_blank');
+
+                // Opcional: Limpiar el carrito después de enviar
+                localStorage.removeItem('carrito');
+                alert("Redirigiendo a WhatsApp para completar su pedido...");
+                location.reload();
+            } else {
+                alert("Por favor, completa los campos obligatorios (Nombre, Teléfono y Dirección).");
             }
-        });
-    </script>
-
-    <script src="tienda/js/carrito-global.js"></script>
+        }
+    });
+</script>
 </body>
 </html>
