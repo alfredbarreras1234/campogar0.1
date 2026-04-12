@@ -726,63 +726,70 @@
             </form>
         </div>
     </div>
-<script src="tienda/js/carrito-global.js"></script>
+    
+<script>
+    // 1. Función para pasar del carrito al formulario (asegúrate que tus IDs coincidan)
+    function abrirPedido() {
+        document.querySelector('.cart-modal').classList.remove('show');
+        document.querySelector('.pedido-modal').classList.add('show');
+    }
 
-    <script>
-        (function() {
-            function enviarAWhatsApp() {
-                const nombre = document.getElementById('nombre-pedido')?.value;
-                const tel = document.getElementById('telefono-pedido')?.value;
-                const dir = document.getElementById('direccion-pedido')?.value;
-                const notas = document.getElementById('comentarios-pedido')?.value;
-                
-                // Intentamos sacar el carrito del localStorage
-                let carrito = [];
-                try {
-                    carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-                } catch(e) { console.error("Error al leer carrito"); }
+    // 2. Función Maestra para enviar a WhatsApp
+    function enviarPedidoAWhatsApp() {
+        // Captura de datos del formulario
+        const nombre = document.getElementById('nombre-pedido').value;
+        const tel = document.getElementById('telefono-pedido').value;
+        const dir = document.getElementById('direccion-pedido').value;
+        const notas = document.getElementById('comentarios-pedido').value;
+        
+        // Captura de productos del carrito
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
-                if (nombre && tel && dir) {
-                    if (carrito.length === 0) {
-                        alert("El carrito está vacío");
-                        return;
-                    }
-
-                    let mensaje = `*NUEVO PEDIDO - CAMPOGAR*%0A%0A`;
-                    mensaje += `*Cliente:* ${nombre}%0A`;
-                    mensaje += `*Dirección:* ${dir}%0A`;
-                    if(notas) mensaje += `*Notas:* ${notas}%0A`;
-                    mensaje += `%0A*PRODUCTOS:*%0A`;
-
-                    let total = 0;
-                    carrito.forEach(item => {
-                        const subtotal = (item.precio || 0) * (item.cantidad || 0);
-                        mensaje += `- ${item.cantidad}x ${item.nombre} ($${subtotal.toFixed(2)})%0A`;
-                        total += subtotal;
-                    });
-
-                    mensaje += `%0A*TOTAL: $${total.toFixed(2)}*`;
-
-                    const url = `https://wa.me/50360303765?text=${mensaje}`;
-                    window.open(url, '_blank');
-
-                    // Limpiar y refrescar
-                    localStorage.removeItem('carrito');
-                    setTimeout(() => { location.reload(); }, 1000);
-                } else {
-                    alert("Por favor, completa los campos obligatorios.");
-                }
+        if (nombre && tel && dir) {
+            if (carrito.length === 0) {
+                alert("El carrito está vacío. Agrega productos primero.");
+                return;
             }
 
-            // Escuchamos el clic de forma segura
-            document.addEventListener('click', function(e) {
-                if(e.target && e.target.classList.contains('submit-pedido-btn')) {
-                    e.preventDefault(); // Evita que la página haga cosas raras
-                    enviarAWhatsApp();
-                }
+            // Construcción del mensaje
+            let mensaje = "*NUEVO PEDIDO - CAMPOGAR*%0A%0A";
+            mensaje += "*Cliente:* " + encodeURIComponent(nombre) + "%0A";
+            mensaje += "*Tel:* " + encodeURIComponent(tel) + "%0A";
+            mensaje += "*Dirección:* " + encodeURIComponent(dir) + "%0A";
+            if(notas) mensaje += "*Notas:* " + encodeURIComponent(notas) + "%0A";
+            mensaje += "%0A*PRODUCTOS:*%0A";
+
+            let total = 0;
+            carrito.forEach(item => {
+                let subtotal = (item.precio || 0) * (item.cantidad || 1);
+                mensaje += `- ${item.cantidad || 1}x ${item.nombre} ($${subtotal.toFixed(2)})%0A`;
+                total += subtotal;
             });
-        })();
-    </script>
+
+            mensaje += "%0A*TOTAL A PAGAR: $" + total.toFixed(2) + "*";
+
+            // Abrir WhatsApp con tu número
+            const url = "https://wa.me/50375718810?text=" + mensaje;
+            window.open(url, '_blank');
+
+            // Opcional: Limpiar carrito después de enviar
+            localStorage.removeItem('carrito');
+            alert("Redirigiendo a WhatsApp...");
+            location.reload();
+        } else {
+            alert("Por favor completa los campos obligatorios: Nombre, Teléfono y Dirección.");
+        }
+    }
+
+    // 3. Conectar el botón de tu modal con la función
+    // Busca el botón "Enviar Pedido" en tu HTML y asegúrate que tenga: onclick="enviarPedidoAWhatsApp()"
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnFinal = document.querySelector('.submit-pedido-btn');
+        if(btnFinal) {
+            btnFinal.setAttribute('onclick', 'enviarPedidoAWhatsApp()');
+        }
+    });
+</script>
 </body>
 </html>
 
