@@ -728,53 +728,55 @@
     </div>
 
 <script>
-    // Escuchamos el clic en el botón de "Enviar Pedido" que ya tienes
-    document.addEventListener('click', function(e) {
-        if(e.target && e.target.classList.contains('submit-pedido-btn')) {
-            
-            // 1. Capturamos los datos de tu formulario
-            const nombre = document.getElementById('nombre-pedido').value;
-            const telefono = document.getElementById('telefono-pedido').value;
-            const direccion = document.getElementById('direccion-pedido').value;
-            const comentarios = document.getElementById('comentarios-pedido').value;
-            
-            // 2. Obtenemos los productos del carrito (localStorage)
-            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-
-            if (nombre && telefono && direccion) {
-                // 3. Creamos el mensaje para tu WhatsApp
-                let mensaje = `*NUEVO PEDIDO - CAMPOGAR*%0A%0A`;
-                mensaje += `*Cliente:* ${nombre}%0A`;
-                mensaje += `*WhatsApp:* ${telefono}%0A`;
-                mensaje += `*Dirección:* ${direccion}%0A`;
-                if(comentarios) mensaje += `*Notas:* ${comentarios}%0A`;
+    // Usamos una forma que no bloquea el resto de tu página
+    window.addEventListener('load', function() {
+        document.addEventListener('click', function(e) {
+            // Solo se activa si haces clic en el botón de enviar pedido
+            if(e.target && e.target.classList.contains('submit-pedido-btn')) {
                 
-                mensaje += `%0A*DETALLE DEL PEDIDO:*%0A`;
-
-                let total = 0;
-                carrito.forEach(item => {
-                    const subtotal = item.precio * item.cantidad;
-                    mensaje += `- ${item.cantidad}x ${item.nombre} ($${subtotal.toFixed(2)})%0A`;
-                    total += subtotal;
-                });
-
-                mensaje += `%0A*TOTAL ESTIMADO: $${total.toFixed(2)}*`;
-
-                // 4. TU NÚMERO YA CONFIGURADO
-                const miNumero = "50375718810"; 
+                const nombre = document.getElementById('nombre-pedido').value;
+                const telefono = document.getElementById('telefono-pedido').value;
+                const direccion = document.getElementById('direccion-pedido').value;
+                const comentarios = document.getElementById('comentarios-pedido').value;
                 
-                // 5. Abrir WhatsApp en una pestaña nueva
-                const url = `https://wa.me/${miNumero}?text=${mensaje}`;
-                window.open(url, '_blank');
+                // Lee lo que el otro script guardó en el carrito
+                const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
-                // Opcional: Limpiar el carrito después de enviar
-                localStorage.removeItem('carrito');
-                alert("Redirigiendo a WhatsApp para completar su pedido...");
-                location.reload();
-            } else {
-                alert("Por favor, completa los campos obligatorios (Nombre, Teléfono y Dirección).");
+                if (nombre && telefono && direccion) {
+                    if (carrito.length === 0) {
+                        alert("El carrito está vacío");
+                        return;
+                    }
+
+                    let mensaje = `*NUEVO PEDIDO - CAMPOGAR*%0A%0A`;
+                    mensaje += `*Cliente:* ${nombre}%0A`;
+                    mensaje += `*Dirección:* ${direccion}%0A`;
+                    if(comentarios) mensaje += `*Notas:* ${comentarios}%0A`;
+                    mensaje += `%0A*PRODUCTOS:*%0A`;
+
+                    let total = 0;
+                    carrito.forEach(item => {
+                        const subtotal = item.precio * item.cantidad;
+                        mensaje += `- ${item.cantidad}x ${item.nombre} ($${subtotal.toFixed(2)})%0A`;
+                        total += subtotal;
+                    });
+
+                    mensaje += `%0A*TOTAL: $${total.toFixed(2)}*`;
+
+                    // Tu número de WhatsApp
+                    const url = `https://wa.me/50375718810?text=${mensaje}`;
+                    
+                    // Abrir WhatsApp
+                    window.open(url, '_blank');
+
+                    // Limpiar carrito y cerrar
+                    localStorage.removeItem('carrito');
+                    setTimeout(() => { location.reload(); }, 1000);
+                } else {
+                    alert("Completa los datos de envío");
+                }
             }
-        }
+        });
     });
 </script>
 </body>
