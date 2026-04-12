@@ -727,7 +727,48 @@
         </div>
     </div>
 
-    <script src="tienda/js/carrito-global.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDwS7tguetn69VPeUt48uHcjU30zSnIuc",
+            authDomain: "pedidos-campogar.firebaseapp.com",
+            projectId: "pedidos-campogar",
+            storageBucket: "pedidos-campogar.firebasestorage.app",
+            messagingSenderId: "530146286343",
+            appId: "1:530146286343:web:841cec77118828506c83a2"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Esta función hace que el botón mande los datos a Firebase
+        document.addEventListener('click', function(e) {
+            if(e.target && e.target.classList.contains('submit-pedido-btn')) {
+                const nombre = document.getElementById('nombre-pedido').value;
+                const tel = document.getElementById('telefono-pedido').value;
+                const dir = document.getElementById('direccion-pedido').value;
+                const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+                if (nombre && tel && dir) {
+                    database.ref('pedidos').push({
+                        cliente: nombre,
+                        telefono: tel,
+                        direccion: dir,
+                        productos: carrito,
+                        fecha: new Date().toLocaleString()
+                    }).then(() => {
+                        alert("Pedido enviado con éxito.");
+                        localStorage.removeItem('carrito');
+                        location.reload();
+                    });
+                }
+            }
+        });
     </script>
+
+    <script src="tienda/js/carrito-global.js"></script>
+</body>
+</html>
 </body>
 </html>
