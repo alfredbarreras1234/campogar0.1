@@ -728,65 +728,113 @@
     </div>
     
 <script>
-    // 1. Función para pasar del carrito al formulario (asegúrate que tus IDs coincidan)
-    function abrirPedido() {
-        document.querySelector('.cart-modal').classList.remove('show');
-        document.querySelector('.pedido-modal').classList.add('show');
+    // 1. FUNCIÓN PARA AGREGAR AL CARRITO
+    function agregarAlCarrito(nombre, precio) {
+        // Obtenemos lo que ya hay en el carrito o creamos uno vacío
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+        
+        // Añadimos el nuevo producto
+        carrito.push({ nombre: nombre, precio: precio, cantidad: 1 });
+        
+        // Guardamos de nuevo en el almacenamiento del navegador
+        localStorage.setItem('carrito', JSON.stringify(carrito));
+        
+        // Notificamos al usuario y actualizamos el numerito del icono
+        alert("✅ " + nombre + " agregado al carrito");
+        actualizarContador();
     }
 
-    // 2. Función Maestra para enviar a WhatsApp
+    // 2. FUNCIÓN PARA ACTUALIZAR EL NÚMERO DEL BOTÓN CARRITO
+    function actualizarContador() {
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+        // Buscamos el badge por clase ya que tu HTML lo tiene así
+        let badge = document.querySelector('.cart-badge');
+        
+        if(badge) {
+            badge.innerText = carrito.length;
+            // Si hay productos lo mostramos, si no, lo ocultamos
+            badge.style.display = carrito.length > 0 ? 'inline-block' : 'none';
+        }
+    }
+
+    // 3. FUNCIÓN PARA ENVIAR EL PEDIDO A WHATSAPP (7571-8810)
     function enviarPedidoAWhatsApp() {
-        // Captura de datos del formulario
-        const nombre = document.getElementById('nombre-pedido').value;
-        const tel = document.getElementById('telefono-pedido').value;
-        const dir = document.getElementById('direccion-pedido').value;
+        const nombreCliente = document.getElementById('nombre-pedido').value;
+        const telCliente = document.getElementById('telefono-pedido').value;
+        const dirCliente = document.getElementById('direccion-pedido').value;
         const notas = document.getElementById('comentarios-pedido').value;
         
-        // Captura de productos del carrito
         let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
-        if (nombre && tel && dir) {
+        if (nombreCliente && telCliente && dirCliente) {
             if (carrito.length === 0) {
-                alert("El carrito está vacío. Agrega productos primero.");
+                alert("El carrito está vacío.");
                 return;
             }
 
-            // Construcción del mensaje
             let mensaje = "*NUEVO PEDIDO - CAMPOGAR*%0A%0A";
-            mensaje += "*Cliente:* " + encodeURIComponent(nombre) + "%0A";
-            mensaje += "*Tel:* " + encodeURIComponent(tel) + "%0A";
-            mensaje += "*Dirección:* " + encodeURIComponent(dir) + "%0A";
+            mensaje += "*Cliente:* " + encodeURIComponent(nombreCliente) + "%0A";
+            mensaje += "*Tel:* " + encodeURIComponent(telCliente) + "%0A";
+            mensaje += "*Dirección:* " + encodeURIComponent(dirCliente) + "%0A";
             if(notas) mensaje += "*Notas:* " + encodeURIComponent(notas) + "%0A";
             mensaje += "%0A*PRODUCTOS:*%0A";
 
             let total = 0;
             carrito.forEach(item => {
-                let subtotal = (item.precio || 0) * (item.cantidad || 1);
-                mensaje += `- ${item.cantidad || 1}x ${item.nombre} ($${subtotal.toFixed(2)})%0A`;
-                total += subtotal;
+                let precio = parseFloat(item.price) || parseFloat(item.precio) || 0;
+                mensaje += `- ${item.nombre} ($${precio.toFixed(2)})%0A`;
+                total += precio;
             });
 
-            mensaje += "%0A*TOTAL A PAGAR: $" + total.toFixed(2) + "*";
+            mensaje += "%0A*TOTAL: $" + total.toFixed(2) + "*";
 
-            // Abrir WhatsApp con tu número
+            // Tu número configurado
             const url = "https://wa.me/50375718810?text=" + mensaje;
             window.open(url, '_blank');
 
-            // Opcional: Limpiar carrito después de enviar
+            // Limpiamos el carrito para el siguiente pedido
             localStorage.removeItem('carrito');
-            alert("Redirigiendo a WhatsApp...");
             location.reload();
         } else {
-            alert("Por favor completa los campos obligatorios: Nombre, Teléfono y Dirección.");
+            alert("Por favor, llena los campos con asterisco (*)");
         }
     }
 
-    // 3. Conectar el botón de tu modal con la función
-    // Busca el botón "Enviar Pedido" en tu HTML y asegúrate que tenga: onclick="enviarPedidoAWhatsApp()"
+    // 4. AL CARGAR LA PÁGINA
     document.addEventListener('DOMContentLoaded', () => {
+        // Actualizamos el contador por si el usuario ya tenía cosas de antes
+        actualizarContador();
+
+        // Configuramos el botón de confirmar en el modal del carrito
+        const btnConfirmar = document.querySelector('.checkout-btn');
+        if(btnConfirmar) {
+            btnConfirmar.onclick = () => {
+                document.querySelector('.cart-modal').classList.remove('show');
+                document.querySelector('.pedido-modal').classList.add('show');
+            };
+        }
+
+        // Configuramos el botón final de enviar a WhatsApp
         const btnFinal = document.querySelector('.submit-pedido-btn');
         if(btnFinal) {
-            btnFinal.setAttribute('onclick', 'enviarPedidoAWhatsApp()');
+            btnFinal.onclick = enviarPedidoAWhatsApp;
+        }
+
+        // Botones para cerrar modales
+        document.querySelectorAll('.close-btn, .close-pedido-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelector('.cart-modal').classList.remove('show');
+                document.querySelector('.pedido-modal').classList.remove('show');
+            };
+        });
+
+        // Botón para abrir el carrito manualmente
+        const btnCarrito = document.querySelector('.cart-btn');
+        if(btnCarrito) {
+            btnCarrito.onclick = () => {
+                document.querySelector('.cart-modal').classList.add('show');
+                // Aquí podrías añadir una función para dibujar la lista si quieres
+            };
         }
     });
 </script>
