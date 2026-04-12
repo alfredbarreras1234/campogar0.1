@@ -1,0 +1,733 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Multiservicios CAMPOGAR</title>
+    <style>
+        :root {
+            --primary-orange: #f39200;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-light: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--primary-orange);
+        }
+
+        .logo-placeholder {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: -25px auto 40px;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 2px solid var(--primary-orange);
+            background: var(--card-bg);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        #searchInput:focus {
+            border-color: #ff6b35;
+            box-shadow: 0 4px 20px rgba(243, 146, 0, 0.4);
+        }
+
+        .suggestions-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--primary-orange);
+            border-top: none;
+            border-radius: 0 0 30px 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+
+        .suggestions-dropdown.show {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 12px 25px;
+            cursor: pointer;
+            color: white;
+            border-bottom: 1px solid #333;
+            transition: background-color 0.2s ease;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item.selected {
+            background-color: rgba(243, 146, 0, 0.2);
+            color: var(--primary-orange);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .no-suggestions {
+            padding: 12px 25px;
+            color: #999;
+            text-align: center;
+        }
+
+        .category-section {
+            margin-bottom: 50px;
+        }
+
+        .category-title {
+            font-size: 1.8rem;
+            border-left: 5px solid var(--primary-orange);
+            padding-left: 15px;
+            margin-bottom: 25px;
+            color: var(--primary-orange);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(243, 146, 0, 0.2);
+        }
+
+        .product-info h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .product-info p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+          .top-info {
+            background-color: #151515;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+           .top-info a {
+            color: var(--texto);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+.social-link { color: var(--facebook) !important; font-weight: bold; }
+        .maps-link { color: var(--maps) !important; font-weight: bold; }
+
+        .price-tag {
+            background: var(--primary-orange);
+            color: black;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 5px;
+            display: inline-block;
+            font-size: 1.1rem;
+        }
+
+        .contact-bar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #25d366;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #666;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            .product-grid { grid-template-columns: 1fr; }
+        }
+
+        /* NAVEGACIÓN GLOBAL */
+        nav.main-nav {
+            background-color: #151515;
+            border-bottom: 2px solid var(--primary-orange);
+            padding: 0;
+            margin: -20px -20px 20px -20px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        nav.main-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0;
+        }
+
+        nav.main-nav li {
+            margin: 0;
+        }
+
+        nav.main-nav a {
+            display: block;
+            padding: 12px 18px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: 0.3s;
+            border-right: 1px solid #333;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav.main-nav a:hover {
+            background-color: rgba(243, 146, 0, 0.1);
+            color: var(--primary-orange);
+        }
+
+        nav.main-nav a.active {
+            background-color: var(--primary-orange);
+            color: white;
+        }
+
+        nav.main-nav li:last-child a {
+            border-right: none;
+        }
+
+        .top-info {
+            background-color: #151515;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .top-info a {
+            color: var(--text-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-link { color: var(--text-light) !important; font-weight: bold; }
+        .maps-link { color: var(--text-light) !important; font-weight: bold; }
+
+        /* CARRITO ESTILOS */
+        .cart-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-orange);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 998;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .cart-btn:hover {
+            background: #d68100;
+        }
+
+        .cart-badge {
+            background: #ff4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #333;
+        }
+
+        .modal-header h2 {
+            color: var(--primary-orange);
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--primary-orange);
+            font-size: 2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+        }
+
+        .cart-items {
+            margin-bottom: 20px;
+        }
+
+        .cart-total {
+            background: #222;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-left: 4px solid var(--primary-orange);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--primary-orange);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background: #d68100;
+        }
+
+        .checkout-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        /* MODAL PEDIDO */
+        .pedido-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .pedido-modal.show {
+            display: flex;
+        }
+
+        .pedido-modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+
+        .close-pedido-btn {
+            background: none;
+            border: none;
+            color: var(--primary-orange);
+            font-size: 2rem;
+            cursor: pointer;
+            float: right;
+            margin-top: -10px;
+        }
+
+        .pedido-modal h2 {
+            color: var(--primary-orange);
+            clear: both;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-orange);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+        }
+
+        .submit-pedido-btn {
+            width: 100%;
+            background: var(--primary-orange);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .submit-pedido-btn:hover {
+            background: #d68100;
+        }
+
+        .add-cart-btn {
+            background: var(--primary-orange);
+            border: none;
+            color: black;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .add-cart-btn:hover {
+            background: #d68100;
+        }
+    </style>
+</head>
+<body>
+<div class="top-info">
+        <a href="https://www.google.com/maps/search/Multiservicios+Campogar" target="_blank" class="maps-link">
+            📍 Abrir en Google Maps
+        </a>
+        <a href="https://www.facebook.com/share/1QxnmU8pjG/" target="_blank" class="social-link">
+            f /MultiserviciosCampogar
+        </a>
+
+    </div>
+
+    <!-- BOTÓN CARRITO -->
+    <button class="cart-btn">
+        🛒 Carrito
+        <span class="cart-badge" style="display: none;">0</span>
+    </button>
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="main-nav">
+        <ul>
+            <li><a href="index.html" class="active">🏠 INICIO</a></li>
+            <li><a href="laminas.html">Láminas</a></li>
+            <li><a href="lamina-canal.html">Lámina Canal</a></li>
+            <li><a href="polines.html">Polines</a></li>
+            <li><a href="tubo-pvc.html">Tubo PVC</a></li>
+            <li><a href="tubo-redondo.html">Tubo Redondo</a></li>
+            <li><a href="tubos-galvanizados.html">Tubos Galvanizados</a></li>
+           
+    </nav>
+
+    <header>
+       <div style="display: flex; justify-content: center; padding: 20px;">
+  <img src="https://lh3.googleusercontent.com/d/1SC08RxPXgwVrdP19UYLBEHNN5kIb7gyw" 
+       alt="Imagen campoGar" 
+       style="width: 100%; max-width: 250px; height: auto; border-radius: 10px;"
+       crossorigin="anonymous">
+</div>
+        <p>MULTISERVICIOS CAMPOGAR</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Buscar productos (ej. lámina, tubo, foco)..." autocomplete="off">
+        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+    </div>
+
+    <div id="catalogContent">
+        <!-- SECCIÓN ESTRUCTURALES -->
+        <div class="category-section">
+            <h2 class="category-title">Estructurales (Láminas, Tubos y Polines)</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-info"><h3>Lámina 3 MTS</h3><p>Material estructural de alta calidad</p></div>
+                    <div class="price-tag">$18.00</div>
+                    <button class="add-cart-btn" onclick="agregarAlCarrito('Lámina 3 MTS', 18.00)">➕ Agregar</button>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Lámina 6 MTS</h3><p>Material estructural de alta calidad</p></div>
+                    <div class="price-tag">$36.00</div>
+                    <button class="add-cart-btn" onclick="agregarAlCarrito('Lámina 6 MTS', 36.00)">➕ Agregar</button>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Polín C3 #16</h3><p>Perfil estructural</p></div>
+                    <div class="price-tag">$13.00</div>
+                    <button class="add-cart-btn" onclick="agregarAlCarrito('Polín C3 #16', 13.00)">➕ Agregar</button>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Tubo Redondo 1 PLG #16</h3><p>Galvanizado</p></div>
+                    <div class="price-tag">$10.00</div>
+                    <button class="add-cart-btn" onclick="agregarAlCarrito('Tubo Redondo 1 PLG #16', 10.00)">➕ Agregar</button>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Lámina Canal (Unidad)</h3><p>Venta por unidad, media docena o docena</p></div>
+                    <div class="price-tag">$7.50</div>
+                    <button class="add-cart-btn" onclick="agregarAlCarrito('Lámina Canal (Unidad)', 7.50)">➕ Agregar</button>
+                </div>
+            </div>
+        </div>
+              <h1>disponibles</h1>
+        <!-- SECCIÓN ELÉCTRICO -->
+        <div class="category-section">
+            <h2 class="category-title">Iluminación y Eléctrico</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-info"><h3>Foco LED Starled 20W</h3><p>85-265V - Alta eficiencia</p></div>
+                    <div class="price-tag">Consulte</div>
+                    
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Foco LED Recargable 15W</h3><p>Voltage Electronics Art</p></div>
+                    <div class="price-tag">Consulte</div>
+                   
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Toma Corriente Doble Orix</h3><p>Accesorios eléctricos</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Extensión 750W</h3><p>Uso doméstico</p></div>
+                    <div class="price-tag">Consulte</div>
+                         </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Switch Hunter</h3><p>Interruptor de pared</p></div>
+                    <div class="price-tag">Consulte</div>
+                
+             </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN HERRAMIENTAS Y FERRETERÍA -->
+        <div class="category-section">
+            <h2 class="category-title">Herramientas y Ferretería</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-info"><h3>Botas de Seguridad TOTAL</h3><p>Protección industrial S1P</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Set de Desarmadores TOTAL</h3><p>6 piezas - Mango ergonómico</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Nivel de Mano</h3><p>Herramienta de precisión</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Llave Inglesa Ajustable</h3><p>Herramienta multiuso</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Brochas Pretul (Par)</h3><p>3 Pulgadas</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN FONTANERÍA Y QUÍMICOS -->
+        <div class="category-section">
+            <h2 class="category-title">Fontanería y Químicos</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-info"><h3>Válvula PVC 1/2</h3><p>Control de paso</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Grifo de Bronce</h3><p>Para jardín/lavadero</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Soda Cáustica 200g</h3><p>Limpieza de tuberías</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-info"><h3>Pegamento PVC ABRO</h3><p>Transparente/Azul</p></div>
+                    <div class="price-tag">Consulte</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/50375718810" class="contact-bar" target="_blank">
+        <span>WhatsApp: 7571-8810</span>
+    </a>
+
+    <div class="footer-note">
+        &copy; 2024 Multiservicios CAMPOGAR - Precios sujetos a cambios sin previo aviso.
+    </div>
+
+    <!-- MODAL CARRITO -->
+    <div class="cart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Mi Carrito</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="cart-items"></div>
+            <div class="cart-total" style="display: none;">
+                <span>Total:</span>
+                <span>$0.00</span>
+            </div>
+            <button class="checkout-btn">Confirmar Compra</button>
+        </div>
+    </div>
+
+    <!-- MODAL PEDIDO -->
+    <div class="pedido-modal">
+        <div class="pedido-modal-content">
+            <button class="close-pedido-btn">&times;</button>
+            <h2>📋 Registrar Pedido</h2>
+            <form>
+                <div class="form-group">
+                    <label for="nombre-pedido">Nombre Completo *</label>
+                    <input type="text" id="nombre-pedido" required placeholder="Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="telefono-pedido">Teléfono *</label>
+                    <input type="tel" id="telefono-pedido" required placeholder="+34 600 123 456">
+                </div>
+                <div class="form-group">
+                    <label for="direccion-pedido">Dirección de Entrega *</label>
+                    <input type="text" id="direccion-pedido" required placeholder="Calle Principal 123, Apt 4">
+                </div>
+                <div class="form-group">
+                    <label for="comentarios-pedido">Comentarios (opcional)</label>
+                    <textarea id="comentarios-pedido" placeholder="Ej: Entregar después de las 18:00"></textarea>
+                </div>
+                <button type="button" class="submit-pedido-btn">Enviar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="tienda/js/carrito-global.js"></script>
+    </script>
+</body>
+</html>

@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Lámina Canal | Multiservicios Campogar</title>
+    <style>
+        /* 1. CONFIGURACIÓN DE ESTILO (CSS) */
+        :root {
+            --naranja: #f39200;
+            --oscuro: #0a0a0a;
+            --tarjeta: #1a1a1a;
+            --texto: #ffffff;
+            --whatsapp: #25d366;
+            --fuente: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--oscuro);
+            color: var(--texto);
+            font-family: var(--fuente);
+            margin: 0;
+            padding-bottom: 100px;
+        }
+
+        /* Encabezado */
+        header {
+            padding-top: 30px;
+            text-align: center;
+        }
+
+        /* Buscador Profesional */
+        .search-container {
+            max-width: 600px;
+            margin: 20px auto 40px auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 10px;
+            background: #222;
+            padding: 5px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            transition: border-color 0.3s;
+            position: relative;
+        }
+
+        .search-wrapper:focus-within {
+            border-color: var(--naranja);
+        }
+
+        input[type="text"] {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 12px;
+            flex: 1;
+            outline: none;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .btn-buscar {
+            background-color: var(--naranja);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            display: none;
+        }
+
+        .btn-buscar:hover {
+            background-color: #d68100;
+        }
+
+        .suggestions-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 5px;
+            right: 5px;
+            background: #252525;
+            border: 1px solid var(--naranja);
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            margin-top: -5px;
+        }
+
+        .suggestions-dropdown.show {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: white;
+            border-bottom: 1px solid #333;
+            transition: background-color 0.2s ease;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item.selected {
+            background-color: rgba(243, 146, 0, 0.2);
+            color: var(--naranja);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .no-suggestions {
+            padding: 12px 20px;
+            color: #999;
+            text-align: center;
+        }
+
+        /* 2. CONTENEDOR DE PRODUCTOS */
+        .catalog-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .main-title {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .main-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--naranja);
+            margin: 10px auto;
+        }
+
+        /* 3. ANIMACIÓN Y TARJETAS */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-item {
+            background: var(--tarjeta);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-right: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            animation: fadeUp 0.7s ease forwards;
+        }
+
+        /* Efecto cascada */
+        .product-item:nth-child(1) { animation-delay: 0.1s; }
+        .product-item:nth-child(2) { animation-delay: 0.2s; }
+        .product-item:nth-child(3) { animation-delay: 0.3s; }
+
+        .product-item:hover {
+            background: #252525;
+            transform: scale(1.03);
+            border-right: 5px solid var(--naranja);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .product-price {
+            color: var(--naranja);
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        /* 4. BOTÓN WHATSAPP */
+        .btn-ws {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--whatsapp);
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.3);
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .btn-ws:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(37, 211, 102, 0.5);
+        }
+
+        .notas-contenedor {
+            background: #111;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px dashed #444;
+            margin-top: 30px;
+        }
+
+        .notas {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+               .top-info {
+            background-color: #151515;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+           .top-info a {
+            color: var(--texto);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+.social-link { color: var(--facebook) !important; font-weight: bold; }
+        .maps-link { color: var(--maps) !important; font-weight: bold; }
+
+        /* NAVEGACIÓN GLOBAL */
+        nav.main-nav {
+            background-color: #151515;
+            border-bottom: 2px solid var(--naranja);
+            padding: 0;
+            margin: 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        nav.main-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0;
+        }
+
+        nav.main-nav li {
+            margin: 0;
+        }
+
+        nav.main-nav a {
+            display: block;
+            padding: 12px 18px;
+            color: var(--texto);
+            text-decoration: none;
+            transition: 0.3s;
+            border-right: 1px solid #333;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav.main-nav a:hover {
+            background-color: rgba(243, 146, 0, 0.1);
+            color: var(--naranja);
+        }
+
+        nav.main-nav a.active {
+            background-color: var(--naranja);
+            color: white;
+        }
+
+        nav.main-nav li:last-child a {
+            border-right: none;
+        }
+
+        /* CARRITO ESTILOS */
+        .cart-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--naranja);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 998;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .cart-btn:hover {
+            background: #d68100;
+        }
+
+        .cart-badge {
+            background: #ff4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--tarjeta);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #333;
+        }
+
+        .modal-header h2 {
+            color: var(--naranja);
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--naranja);
+            font-size: 2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+        }
+
+        .cart-items {
+            margin-bottom: 20px;
+        }
+
+        .cart-total {
+            background: #222;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-left: 4px solid var(--naranja);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--naranja);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background: #d68100;
+        }
+
+        .checkout-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        /* MODAL PEDIDO */
+        .pedido-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .pedido-modal.show {
+            display: flex;
+        }
+
+        .pedido-modal-content {
+            background: var(--tarjeta);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+
+        .close-pedido-btn {
+            background: none;
+            border: none;
+            color: var(--naranja);
+            font-size: 2rem;
+            cursor: pointer;
+            float: right;
+            margin-top: -10px;
+        }
+
+        .pedido-modal h2 {
+            color: var(--naranja);
+            clear: both;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--naranja);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--naranja);
+        }
+
+        .submit-pedido-btn {
+            width: 100%;
+            background: var(--naranja);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .submit-pedido-btn:hover {
+            background: #d68100;
+        }
+
+        .add-cart-btn {
+            background: var(--naranja);
+            border: none;
+            color: black;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .add-cart-btn:hover {
+            background: #d68100;
+        }
+
+    </style>
+</head>
+<body>
+<div class="top-info">
+        <a href="https://www.google.com/maps/search/Multiservicios+Campogar" target="_blank" class="maps-link">
+            📍 Abrir en Google Maps
+        </a>
+        <a href="https://www.facebook.com/share/1QxnmU8pjG/" target="_blank" class="social-link">
+            f /MultiserviciosCampogar
+        </a>
+                <div style="display: flex; justify-content: center; padding: 20px;">
+  <img src="https://lh3.googleusercontent.com/d/1SC08RxPXgwVrdP19UYLBEHNN5kIb7gyw" 
+       alt="Imagen campoGar" 
+       style="width: 100%; max-width: 150px; height: auto; border-radius: 10px;"
+       crossorigin="anonymous">
+</div>
+    </div>
+
+    <!-- BOTÓN CARRITO -->
+    <button class="cart-btn">
+        🛒 Carrito
+        <span class="cart-badge" style="display: none;">0</span>
+    </button>
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="main-nav">
+        <ul>
+            <li><a href="index.html">🏠 INICIO</a></li>
+            <li><a href="laminas.html">Láminas</a></li>
+            <li><a href="lamina-canal.html" class="active">Lámina Canal</a></li>
+            <li><a href="polines.html">Polines</a></li>
+            <li><a href="tubo-pvc.html">Tubo PVC</a></li>
+            <li><a href="tubo-redondo.html">Tubo Redondo</a></li>
+            <li><a href="tubos-galvanizados.html">Tubos Galvanizados</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1 style="color: var(--naranja); margin: 20px 0; font-size: 2.5rem; letter-spacing: 3px;">CAMPOGAR</h1>
+    </header>
+
+    <nav class="search-container">
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="Buscar precios de lámina canal..." autocomplete="off">
+            <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+        </div>
+    </nav>
+
+    <div class="catalog-container">
+        <h2 class="main-title">Lámina Canal</h2>
+        
+        <div class="product-list">
+            <div class="product-item">
+                <span class="product-name">Unidad</span>
+                <span class="product-price">$7.50</span>
+                <button class="add-cart-btn" onclick="agregarAlCarrito('Lámina Canal (Unidad)', 7.50)">➕</button>
+            </div>
+            <div class="product-item">
+                <span class="product-name">Media Docena</span>
+                <span class="product-price">$42.50</span>
+                <button class="add-cart-btn" onclick="agregarAlCarrito('Lámina Canal (Media Docena)', 42.50)">➕</button>
+            </div>
+            <div class="product-item">
+                <span class="product-name">Docena</span>
+                <span class="product-price">$85.00</span>
+                <button class="add-cart-btn" onclick="agregarAlCarrito('Lámina Canal (Docena)', 85.00)">➕</button>
+            </div>
+        </div>
+
+        <div class="notas-contenedor">
+            <p class="notas">🏠 Ideal para techos y cubiertas industriales.</p>
+            <p class="notas">🚚 Pregunta por nuestro servicio de transporte a domicilio.</p>
+        </div>
+    </div>
+
+    <a href="https://wa.me/50375718810?text=Hola,%20me%20gustaría%20cotizar%20lámina%20canal." class="btn-ws" target="_blank">
+        Escribir al Auto-servicio 💬
+    </a>
+
+    <script>
+        // Obtener todos los productos únicos del catálogo
+        function getAllProducts() {
+            let products = [];
+            document.querySelectorAll('.product-item .product-name').forEach(element => {
+                products.push(element.innerText);
+            });
+            return products;
+        }
+
+        // Elementos del DOM
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsDropdown = document.getElementById('suggestionsDropdown');
+        let allProducts = getAllProducts();
+        let selectedSuggestionIndex = -1;
+
+        // Mostrar sugerencias mientras se escribe
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                suggestionsDropdown.classList.remove('show');
+                filterProducts('');
+                return;
+            }
+
+            // Filtrar productos que coincidan
+            const filteredProducts = allProducts.filter(product => 
+                product.toLowerCase().includes(searchTerm)
+            );
+
+            // Mostrar sugerencias
+            if (filteredProducts.length > 0) {
+                suggestionsDropdown.innerHTML = filteredProducts
+                    .map((product, index) => `<div class="suggestion-item" data-index="${index}">${product}</div>`)
+                    .join('');
+                suggestionsDropdown.classList.add('show');
+                selectedSuggestionIndex = -1;
+                updateSuggestionStyles();
+            } else {
+                suggestionsDropdown.innerHTML = '<div class="no-suggestions">No se encontraron productos</div>';
+                suggestionsDropdown.classList.add('show');
+                selectedSuggestionIndex = -1;
+            }
+
+            // Filtrar productos en la página
+            filterProducts(searchTerm);
+
+            // Agregar event listeners a las sugerencias
+            document.querySelectorAll('.suggestion-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    searchInput.value = this.innerText;
+                    filterProducts(this.innerText.toLowerCase());
+                    suggestionsDropdown.classList.remove('show');
+                });
+            });
+        });
+
+        // Navegar sugerencias con teclado
+        searchInput.addEventListener('keydown', function(event) {
+            const suggestions = document.querySelectorAll('.suggestion-item');
+            
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                selectedSuggestionIndex = Math.min(selectedSuggestionIndex + 1, suggestions.length - 1);
+                updateSuggestionStyles();
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                selectedSuggestionIndex = Math.max(selectedSuggestionIndex - 1, -1);
+                updateSuggestionStyles();
+            } else if (event.key === 'Enter' && selectedSuggestionIndex >= 0) {
+                event.preventDefault();
+                searchInput.value = suggestions[selectedSuggestionIndex].innerText;
+                filterProducts(searchInput.value.toLowerCase());
+                suggestionsDropdown.classList.remove('show');
+            } else if (event.key === 'Escape') {
+                suggestionsDropdown.classList.remove('show');
+            }
+        });
+
+        // Actualizar estilos de sugerencia seleccionada
+        function updateSuggestionStyles() {
+            document.querySelectorAll('.suggestion-item').forEach((item, index) => {
+                item.classList.remove('selected');
+                if (index === selectedSuggestionIndex) {
+                    item.classList.add('selected');
+                    item.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
+        // Filtrar productos en la página
+        function filterProducts(filter) {
+            const items = document.querySelectorAll('.product-item');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const name = item.querySelector('.product-name').innerText.toLowerCase();
+                
+                if (name.includes(filter)) {
+                    item.style.display = "";
+                    visibleCount++;
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        }
+
+        // Cerrar sugerencias al hacer clic afuera
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.search-container')) {
+                suggestionsDropdown.classList.remove('show');
+            }
+        });
+
+        // Actualizar productos si la página se recarga dinámicamente
+        window.addEventListener('load', function() {
+            allProducts = getAllProducts();
+        });
+    </script>
+
+    <!-- MODAL CARRITO -->
+    <div class="cart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Mi Carrito</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="cart-items"></div>
+            <div class="cart-total" style="display: none;">
+                <span>Total:</span>
+                <span>$0.00</span>
+            </div>
+            <button class="checkout-btn">Confirmar Compra</button>
+        </div>
+    </div>
+
+    <!-- MODAL PEDIDO -->
+    <div class="pedido-modal">
+        <div class="pedido-modal-content">
+            <button class="close-pedido-btn">&times;</button>
+            <h2>📋 Registrar Pedido</h2>
+            <form>
+                <div class="form-group">
+                    <label for="nombre-pedido">Nombre Completo *</label>
+                    <input type="text" id="nombre-pedido" required placeholder="Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="telefono-pedido">Teléfono *</label>
+                    <input type="tel" id="telefono-pedido" required placeholder="+34 600 123 456">
+                </div>
+                <div class="form-group">
+                    <label for="direccion-pedido">Dirección de Entrega *</label>
+                    <input type="text" id="direccion-pedido" required placeholder="Calle Principal 123, Apt 4">
+                </div>
+                <div class="form-group">
+                    <label for="comentarios-pedido">Comentarios (opcional)</label>
+                    <textarea id="comentarios-pedido" placeholder="Ej: Entregar después de las 18:00"></textarea>
+                </div>
+                <button type="button" class="submit-pedido-btn">Enviar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="tienda/js/carrito-global.js"></script>
+
+</body>
+</html>

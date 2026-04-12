@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "buildCommand": false,
+  "outputDirectory": ".",
+  "env": {
+    "VERCEL_ENV": "production"
+  },
+  "routes": [
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
+}
