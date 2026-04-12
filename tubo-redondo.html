@@ -813,52 +813,120 @@
                     <label for="comentarios-pedido">Comentarios (opcional)</label>
                     <textarea id="comentarios-pedido" placeholder="Ej: Entregar después de las 18:00"></textarea>
                 </div>
-                <button type="button" class="submit-pedido-btn">Enviar Pedido</button>
+               <button type="button" class="submit-pedido-btn" onclick="enviarPedidoAWhatsApp()">Enviar Pedido</button>
             </form>
         </div>
     </div>
-   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+<script>
+    // 1. FUNCIÓN PARA AGREGAR AL CARRITO
+    function agregarAlCarrito(nombre, precio) {
+        // Obtenemos lo que ya hay en el carrito o creamos uno vacío
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+        
+        // Añadimos el nuevo producto
+        carrito.push({ nombre: nombre, precio: precio, cantidad: 1 });
+        
+        // Guardamos de nuevo en el almacenamiento del navegador
+        localStorage.setItem('carrito', JSON.stringify(carrito));
+        
+        // Notificamos al usuario y actualizamos el numerito del icono
+        alert("✅ " + nombre + " agregado al carrito");
+        actualizarContador();
+    }
 
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyCDwS7tguetn69VPeUt48uHcjU30zSnIuc",
-            authDomain: "pedidos-campogar.firebaseapp.com",
-            projectId: "pedidos-campogar",
-            storageBucket: "pedidos-campogar.firebasestorage.app",
-            messagingSenderId: "530146286343",
-            appId: "1:530146286343:web:841cec77118828506c83a2"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
+    // 2. FUNCIÓN PARA ACTUALIZAR EL NÚMERO DEL BOTÓN CARRITO
+    function actualizarContador() {
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+        // Buscamos el badge por clase ya que tu HTML lo tiene así
+        let badge = document.querySelector('.cart-badge');
+        
+        if(badge) {
+            badge.innerText = carrito.length;
+            // Si hay productos lo mostramos, si no, lo ocultamos
+            badge.style.display = carrito.length > 0 ? 'inline-block' : 'none';
+        }
+    }
 
-        // Esta función hace que el botón mande los datos a Firebase
-        document.addEventListener('click', function(e) {
-            if(e.target && e.target.classList.contains('submit-pedido-btn')) {
-                const nombre = document.getElementById('nombre-pedido').value;
-                const tel = document.getElementById('telefono-pedido').value;
-                const dir = document.getElementById('direccion-pedido').value;
-                const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+    // 3. FUNCIÓN PARA ENVIAR EL PEDIDO A WHATSAPP (7571-8810)
+    function enviarPedidoAWhatsApp() {
+        const nombreCliente = document.getElementById('nombre-pedido').value;
+        const telCliente = document.getElementById('telefono-pedido').value;
+        const dirCliente = document.getElementById('direccion-pedido').value;
+        const notas = document.getElementById('comentarios-pedido').value;
+        
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
-                if (nombre && tel && dir) {
-                    database.ref('pedidos').push({
-                        cliente: nombre,
-                        telefono: tel,
-                        direccion: dir,
-                        productos: carrito,
-                        fecha: new Date().toLocaleString()
-                    }).then(() => {
-                        alert("Pedido enviado con éxito.");
-                        localStorage.removeItem('carrito');
-                        location.reload();
-                    });
-                }
+        if (nombreCliente && telCliente && dirCliente) {
+            if (carrito.length === 0) {
+                alert("El carrito está vacío.");
+                return;
             }
+
+            let mensaje = "*NUEVO PEDIDO - CAMPOGAR*%0A%0A";
+            mensaje += "*Cliente:* " + encodeURIComponent(nombreCliente) + "%0A";
+            mensaje += "*Tel:* " + encodeURIComponent(telCliente) + "%0A";
+            mensaje += "*Dirección:* " + encodeURIComponent(dirCliente) + "%0A";
+            if(notas) mensaje += "*Notas:* " + encodeURIComponent(notas) + "%0A";
+            mensaje += "%0A*PRODUCTOS:*%0A";
+
+            let total = 0;
+            carrito.forEach(item => {
+                let precio = parseFloat(item.price) || parseFloat(item.precio) || 0;
+                mensaje += `- ${item.nombre} ($${precio.toFixed(2)})%0A`;
+                total += precio;
+            });
+
+            mensaje += "%0A*TOTAL: $" + total.toFixed(2) + "*";
+
+            // Tu número configurado
+            const url = "https://wa.me/50375718810?text=" + mensaje;
+            window.open(url, '_blank');
+
+            // Limpiamos el carrito para el siguiente pedido
+            localStorage.removeItem('carrito');
+            location.reload();
+        } else {
+            alert("Por favor, llena los campos con asterisco (*)");
+        }
+    }
+
+    // 4. AL CARGAR LA PÁGINA
+    document.addEventListener('DOMContentLoaded', () => {
+        // Actualizamos el contador por si el usuario ya tenía cosas de antes
+        actualizarContador();
+
+        // Configuramos el botón de confirmar en el modal del carrito
+        const btnConfirmar = document.querySelector('.checkout-btn');
+        if(btnConfirmar) {
+            btnConfirmar.onclick = () => {
+                document.querySelector('.cart-modal').classList.remove('show');
+                document.querySelector('.pedido-modal').classList.add('show');
+            };
+        }
+
+        // Configuramos el botón final de enviar a WhatsApp
+        const btnFinal = document.querySelector('.submit-pedido-btn');
+        if(btnFinal) {
+            btnFinal.onclick = enviarPedidoAWhatsApp;
+        }
+
+        // Botones para cerrar modales
+        document.querySelectorAll('.close-btn, .close-pedido-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelector('.cart-modal').classList.remove('show');
+                document.querySelector('.pedido-modal').classList.remove('show');
+            };
         });
-    </script>
 
-    <script src="tienda/js/carrito-global.js"></script>
-
-
+        // Botón para abrir el carrito manualmente
+        const btnCarrito = document.querySelector('.cart-btn');
+        if(btnCarrito) {
+            btnCarrito.onclick = () => {
+                document.querySelector('.cart-modal').classList.add('show');
+                // Aquí podrías añadir una función para dibujar la lista si quieres
+            };
+        }
+    });
+</script>
 </body>
 </html>
