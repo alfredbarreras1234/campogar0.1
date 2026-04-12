@@ -331,121 +331,112 @@
         <div class="pedidos-container" id="pedidosContainer"></div>
     </div>
 
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+
     <script>
+        // 2. Tu configuración
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDwS7tguetn69VPeUt48uHcjU30zSnIuc",
+            authDomain: "pedidos-campogar.firebaseapp.com",
+            projectId: "pedidos-campogar",
+            storageBucket: "pedidos-campogar.firebasestorage.app",
+            messagingSenderId: "530146286343",
+            appId: "1:530146286343:web:841cec77118828506c83a2"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
         function cargarPedidos() {
-            const pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
             const container = document.getElementById('pedidosContainer');
-            const searchTerm = document.getElementById('searchBox')?.value.toLowerCase() || '';
+            const searchBox = document.getElementById('searchBox');
+            const term = searchBox ? searchBox.value.toLowerCase() : '';
 
-            let pedidosFiltrados = pedidos;
-            if (searchTerm) {
-                pedidosFiltrados = pedidos.filter(p =>
-                    p.nombre.toLowerCase().includes(searchTerm) ||
-                    p.telefono.includes(searchTerm)
+            // 3. LEER DE FIREBASE EN TIEMPO REAL
+            database.ref('pedidos').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const pedidos = [];
+                
+                // Convertir el objeto de Firebase en un Array para tu diseño
+                for (let id in data) {
+                    pedidos.push({ id, ...data[id] });
+                }
+
+                // Invertir para que el más nuevo salga arriba
+                const pedidosFiltrados = pedidos.reverse().filter(p => 
+                    p.cliente.toLowerCase().includes(term) || 
+                    p.telefono.includes(term)
                 );
-            }
 
-            if (pedidosFiltrados.length === 0) {
-                container.innerHTML = `
-                    <div class="sin-pedidos">
-                        <div class="sin-pedidos-icon">📭</div>
-                        <h3>No hay pedidos registrados</h3>
-                        <p>Los pedidos aparecerán aquí cuando se realicen compras</p>
-                    </div>
-                `;
-                actualizarEstadisticas([]);
-                return;
-            }
+                if (pedidosFiltrados.length === 0) {
+                    container.innerHTML = '<div class="no-pedidos">No hay pedidos registrados aún.</div>';
+                    actualizarEstadisticas([]);
+                    return;
+                }
 
-            // Invertir para mostrar más recientes primero
-            pedidosFiltrados = pedidosFiltrados.reverse();
+                let html = '';
+                pedidosFiltrados.forEach(pedido => {
+                    // Calcular total de este pedido
+                    const totalPedido = pedido.productos ? pedido.productos.reduce((sum, item) => sum + (item.precio * item.cantidad), 0) : 0;
 
-            let html = '';
-            pedidosFiltrados.forEach((pedido, index) => {
-                const itemsHTML = pedido.items.map(item => `
-                    <div class="item-line">
-                        <span class="item-nombre">${item.nombre}</span>
-                        <span class="item-cantidad">x${item.cantidad}</span>
-                        <span class="item-precio">$${(item.precio * item.cantidad).toFixed(2)}</span>
-                    </div>
-                `).join('');
-
-                html += `
-                    <div class="pedido-card">
-                        <div class="pedido-header">
-                            <span class="pedido-numero">#${pedido.id}</span>
-                            <span class="pedido-fecha">📅 ${pedido.fecha}</span>
-                            <span class="pedido-total">Total: $${pedido.total.toFixed(2)}</span>
-                        </div>
-
-                        <div class="pedido-datos">
-                            <div class="dato-item">
-                                <span class="dato-label">👤 Nombre</span>
-                                <span class="dato-valor">${pedido.nombre}</span>
+                    html += `
+                        <div class="pedido-card">
+                            <div class="pedido-header">
+                                <span class="pedido-id">ID: ${pedido.id.substring(1, 8)}</span>
+                                <span class="pedido-fecha">${pedido.fecha}</span>
                             </div>
-                            <div class="dato-item">
-                                <span class="dato-label">📱 Teléfono</span>
-                                <span class="dato-valor">${pedido.telefono}</span>
+                            <div class="cliente-info">
+                                <p><strong>👤 Cliente:</strong> ${pedido.cliente}</p>
+                                <p><strong>📞 Teléfono:</strong> ${pedido.telefono}</p>
+                                <p><strong>📍 Dirección:</strong> ${pedido.direccion}</p>
                             </div>
-                            <div class="dato-item">
-                                <span class="dato-label">📍 Dirección</span>
-                                <span class="dato-valor">${pedido.direccion}</span>
+                            <div class="productos-lista">
+                                ${pedido.productos ? pedido.productos.map(item => `
+                                    <div class="producto-item">
+                                        <span>${item.cantidad}x ${item.nombre}</span>
+                                        <span>$${(item.precio * item.cantidad).toFixed(2)}</span>
+                                    </div>
+                                `).join('') : 'Sin productos'}
                             </div>
-                            <div class="dato-item">
-                                <span class="dato-label">📦 Artículos</span>
-                                <span class="dato-valor">${pedido.items.length} producto(s)</span>
+                            <div class="pedido-footer">
+                                <strong>TOTAL: $${totalPedido.toFixed(2)}</strong>
                             </div>
                         </div>
+                    `;
+                });
 
-                        <div class="pedido-items">
-                            <div class="items-title">📋 Artículos del Pedido:</div>
-                            ${itemsHTML}
-                            <div class="item-line" style="border-top: 2px solid var(--naranja); margin-top: 10px; padding-top: 10px;">
-                                <span class="item-nombre" style="font-weight: bold;">TOTAL</span>
-                                <span style="color: var(--naranja); font-weight: bold;">$${pedido.total.toFixed(2)}</span>
-                            </div>
-                        </div>
-
-                        ${pedido.comentarios ? `
-                            <div class="comentarios-box">
-                                <div class="comentarios-label">💬 Comentarios</div>
-                                <div class="comentarios-texto">${pedido.comentarios}</div>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
+                container.innerHTML = html;
+                actualizarEstadisticas(pedidosFiltrados);
             });
-
-            container.innerHTML = html;
-            actualizarEstadisticas(pedidosFiltrados);
         }
 
         function actualizarEstadisticas(pedidos) {
             const totalPedidos = pedidos.length;
-            const totalVendido = pedidos.reduce((sum, p) => sum + p.total, 0);
-            const totalArticulos = pedidos.reduce((sum, p) => sum + p.items.reduce((s, i) => s + i.cantidad, 0), 0);
+            // Sumar totales de todos los pedidos
+            const totalVendido = pedidos.reduce((sum, p) => {
+                const subtotal = p.productos ? p.productos.reduce((s, i) => s + (i.precio * i.cantidad), 0) : 0;
+                return sum + subtotal;
+            }, 0);
 
             document.getElementById('totalPedidos').textContent = totalPedidos;
             document.getElementById('totalVendido').textContent = '$' + totalVendido.toFixed(2);
-            document.getElementById('totalArticulos').textContent = totalArticulos;
         }
 
         function limpiarPedidos() {
-            if (confirm('⚠️ ¿Estás seguro? Esto eliminará TODOS los pedidos.')) {
-                localStorage.setItem('pedidos', JSON.stringify([]));
-                cargarPedidos();
-                alert('✅ Todos los pedidos han sido eliminados');
+            if (confirm('⚠️ ¿Estás seguro? Esto eliminará TODOS los pedidos de la NUBE.')) {
+                database.ref('pedidos').remove()
+                    .then(() => alert('✅ Base de datos limpia'))
+                    .catch(e => alert('Error: ' + e.message));
             }
         }
 
-        // Búsqueda en tiempo real
+        // Búsqueda
         document.getElementById('searchBox')?.addEventListener('input', cargarPedidos);
 
-        // Cargar pedidos al abrir la página
+        // Ejecutar carga inicial
         cargarPedidos();
-
-        // Actualizar cada 2 segundos
-        setInterval(cargarPedidos, 2000);
     </script>
 </body>
 </html>
