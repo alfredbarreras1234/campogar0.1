@@ -1,0 +1,15 @@
+{
+  "name": "campogar0-1",
+  "version": "1.0.0",
+  "description": "Multiservicios CAMPOGAR - Catálogo de productos",
+  "private": true,
+  "scripts": {
+    "build": "echo 'No build needed for static site'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.12"
+  }
+}
